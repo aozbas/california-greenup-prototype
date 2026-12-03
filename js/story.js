@@ -57,7 +57,8 @@ export function initStory(data) {
   const usualPts = (key) => typical[key].pts.map((p) => ({ doy: p.x, v: p.v, lo: p.p25, hi: p.p75 }));
   const peakOf = (key) => usualPts(key).reduce((a, b) => (b.v > a.v ? b : a));
   const yearPts = (key, year) => (lines[key].get(year) || []).map((p) => ({ doy: p.doy, v: p.v }));
-  const anomaly = (key, year, doy) => valueAtDoy(yearPts(key, year), doy) - data.usualAt(typical[key], doy);
+  // same calculation as the explorer's readout, so both show the same number for a date
+  const anomaly = (key, year, doy) => data.valueAt(values[key], data.locate(dateToDay(year, doy))) - data.usualAt(typical[key], doy);
   const color = (key) => regions[key]?.color || INK;
 
   const usualCurve = (key, { band = false, label = `${SHORT[key] || key}, usual`, c = color(key), width = 3 } = {}) => {
@@ -251,6 +252,7 @@ export function initStory(data) {
       $('#schart-title').textContent = cfg.chart.title;
       chart.show(cfg.chart);
       if (tween) chart.setCursor(dayToDate(prev.day).doy);
+      else if (scrub) chart.setCursor(dayToDate(target).doy);      // match the map when the step opens partway through
     }
     dirty = true;
   }
